@@ -12,14 +12,14 @@ public class NFInfoEventoEconfTest {
 
     @Test
     public void tamanhoExato54CampoId() {
-        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setId("a".repeat(53)));
-        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setId("a".repeat(55)));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setId(new String(new char[53]).replace('\0', 'a')));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setId(new String(new char[55]).replace('\0', 'a')));
     }
 
     @Test
     public void tamanhoExato44CampoChave() {
-        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setChave("1".repeat(43)));
-        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setChave("1".repeat(45)));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setChave(new String(new char[43]).replace('\0', '1')));
+        Assertions.assertThrows(IllegalStateException.class, () -> new NFInfoEventoEconf().setChave(new String(new char[45]).replace('\0', '1')));
     }
 
     @Test

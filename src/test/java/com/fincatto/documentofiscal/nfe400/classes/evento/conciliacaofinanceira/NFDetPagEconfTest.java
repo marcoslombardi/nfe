@@ -50,13 +50,13 @@ public class NFDetPagEconfTest {
     @Test
     public void tamanhoMaximo60CampoDescricaoMeioPagamento() {
         Assertions.assertThrows(IllegalStateException.class,
-                () -> new NFDetPagEconf().setDescricaoMeioPagamento("a".repeat(61)));
+                () -> new NFDetPagEconf().setDescricaoMeioPagamento(new String(new char[61]).replace('\0', 'a')));
     }
 
     @Test
     public void tamanhoMaximo128CampoNumeroAutorizacao() {
         Assertions.assertThrows(IllegalStateException.class,
-                () -> new NFDetPagEconf().setNumeroAutorizacao("a".repeat(129)));
+                () -> new NFDetPagEconf().setNumeroAutorizacao(new String(new char[129]).replace('\0', 'a')));
     }
 
     @Test
