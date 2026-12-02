@@ -199,7 +199,7 @@ final class DanfeItens {
     }
 
     /**
-     * Desenha descricao e informacoes adicionais (em cinza) no topo da celula e NCM e cClassTrib (em cinza, a direita) na base.
+     * Desenha "codigo - descricao" e informacoes adicionais (em cinza) no topo da celula e NCM e cClassTrib (em cinza, a direita) na base.
      */
     private static void desenharDescricao(final DanfeCanvas canvas, final NFNotaInfoItem item, final float alturaUtil) {
         final float largura = larguraDaColuna(0) - 2 * RECUO;
@@ -260,10 +260,15 @@ final class DanfeItens {
     }
 
     /**
-     * @return descricao do produto, ou vazio
+     * @return "codigo - descricao" do produto; sem codigo, so a descricao; sem produto, vazio
      */
     private static String descricao(final NFNotaInfoItem item) {
-        return item.getProduto() == null ? "" : texto(item.getProduto().getDescricao());
+        if (item.getProduto() == null) {
+            return "";
+        }
+        final String codigo = item.getProduto().getCodigo() == null ? "" : item.getProduto().getCodigo().trim();
+        final String descricao = texto(item.getProduto().getDescricao());
+        return codigo.isEmpty() ? descricao : codigo + " - " + descricao;
     }
 
     /**
@@ -274,12 +279,23 @@ final class DanfeItens {
     }
 
     /**
-     * @return NCM e, se houver, a classificacao tributaria do IBS/CBS, entre colchetes
+     * @return EAN (se houver), NCM e, se houver, a classificacao tributaria do IBS/CBS, todos entre colchetes
      */
     private static String ncm(final NFNotaInfoItem item) {
         final NFNotaInfoItemImpostoIBSCBS ibscbs = item.getImposto() == null ? null : item.getImposto().getIbsCbs();
         final String classificacao = ibscbs == null || ibscbs.getcClassTrib() == null ? "" : " [cClassTrib " + ibscbs.getcClassTrib() + "]";
-        return "[NCM " + (item.getProduto() == null ? "" : texto(item.getProduto().getNcm())) + "]" + classificacao;
+        return ean(item.getProduto()) + "[NCM " + (item.getProduto() == null ? "" : texto(item.getProduto().getNcm())) + "]" + classificacao;
+    }
+
+    /**
+     * @return "[EAN X] " se o produto tem GTIN; vazio se nao houver produto, ou o EAN for vazio ou "SEM GTIN"
+     */
+    private static String ean(final NFNotaInfoItemProduto produto) {
+        if (produto == null) {
+            return "";
+        }
+        final String ean = produto.getCodigoDeBarrasGtin().trim();
+        return ean.isEmpty() || "SEM GTIN".equalsIgnoreCase(ean) ? "" : "[EAN " + ean + "] ";
     }
 
     /**
