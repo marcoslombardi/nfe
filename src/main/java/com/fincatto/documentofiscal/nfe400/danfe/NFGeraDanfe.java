@@ -83,7 +83,25 @@ public class NFGeraDanfe {
     public byte[] gerar(final NFNotaProcessada nota, final byte[] logoImage, final DanfeCreditos creditos) {
         validar(nota);
         final byte[] logo = logoValido(logoImage);
-        return renderizar(nota, logo, creditos);
+        return renderizar(nota, logo, creditos, false);
+    }
+
+    /**
+     * Gera o DANFE de uma NF-e cancelada, com a marca d'agua "CANCELADA" em todas as paginas.
+     *
+     * @param xmlNfe XML do nfeProc (NF-e com o protocolo de autorizacao)
+     * @param xmlEventoCancelamento XML do procEventoNFe do cancelamento dessa NF-e
+     * @param logoImage imagem do logotipo do emitente; se nula ou invalida o espaco do logotipo fica em branco
+     * @param creditos creditos (textos do rodape); se nulo, o DANFE sai sem rodape personalizado
+     * @return bytes do PDF
+     * @throws IllegalArgumentException se o XML da NF-e for recusado como em {@link #gerar(String, byte[])} ou o evento nao
+     * comprovar o cancelamento dessa NF-e
+     */
+    public byte[] gerarCancelada(final String xmlNfe, final String xmlEventoCancelamento, final byte[] logoImage, final DanfeCreditos creditos) {
+        final NFNotaProcessada nota = ler(xmlNfe);
+        validar(nota);
+        DanfeCancelamento.validar(xmlEventoCancelamento, nota.getNota().getInfo().getChaveAcesso(), DanfeCancelamento.CANCELAMENTO);
+        return renderizar(nota, logoValido(logoImage), creditos, true);
     }
 
     /**
@@ -118,9 +136,10 @@ public class NFGeraDanfe {
      * @param nota nota processada
      * @param logo logotipo ja validado, ou null
      * @param creditos rodape personalizado, ou null
+     * @param cancelada true para aplicar a marca d'agua "CANCELADA"
      * @return bytes do PDF
      */
-    private byte[] renderizar(final NFNotaProcessada nota, final byte[] logo, final DanfeCreditos creditos) {
+    private byte[] renderizar(final NFNotaProcessada nota, final byte[] logo, final DanfeCreditos creditos, final boolean cancelada) {
         try (final PDDocument documento = new PDDocument(); final ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
             final DanfeCanvas canvas = new DanfeCanvas(documento, creditos);
             DanfeCabecalho.desenhar(canvas, nota, logo);
@@ -128,6 +147,9 @@ public class NFGeraDanfe {
             DanfeTotais.desenhar(canvas, nota.getNota().getInfo());
             DanfeItens.desenhar(canvas, nota.getNota().getInfo().getItens());
             DanfeRodape.desenhar(canvas, nota.getNota());
+            if (cancelada) {
+                canvas.marcaDagua("CANCELADA");
+            }
             if (nota.getNota().getInfo().getIdentificacao().getAmbiente() == DFAmbiente.HOMOLOGACAO) {
                 canvas.marcaDagua("SEM VALOR FISCAL");
             }
